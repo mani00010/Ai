@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Video Studio - Create Amazing Videos Instantly</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+        
+        * {
+            font-family: 'Inter', sans-serif;
+        }
+        
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        .glass-effect {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .scene-card {
+            transition: all 0.3s ease;
+        }
+        
+        .scene-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
+        
+        .progress-bar {
+            transition: width 0.3s ease;
+        }
+        
+        @keyframes shimmer {
+            0% { background-position: -1000px 0; }
+            100% { background-position: 1000px 0; }
+        }
+        
+        .shimmer {
+            animation: shimmer 2s infinite;
+            background: linear-gradient(to right, #f0f0f0 4%, #e0e0e0 25%, #f0f0f0 36%);
+            background-size: 1000px 100%;
+        }
+        
+        .video-preview {
+            aspect-ratio: 16/9;
+            background: #000;
+        }
+        
+        .style-option {
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .style-option:hover {
+            transform: scale(1.05);
+        }
+        
+        .style-option.selected {
+            border: 3px solid #667eea;
+            box-shadow: 0 0 20px rgba(102, 126, 234, 0.4);
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <!-- Header -->
+    <header class="gradient-bg text-white shadow-lg">
+        <div class="container mx-auto px-4 py-6">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-3">
+                    <svg class="w-10 h-10" fill="currentColor" viewBox="0 0 20 20">
+                        <path d="M2 6a2 2 0 012-2h6a2 2 0 012 2v8a2 2 0 01-2 2H4a2 2 0 01-2-2V6zM14.553 7.106A1 1 0 0014 8v4a1 1 0 00.553.894l2 1A1 1 0 0018 13V7a1 1 0 00-1.447-.894l-2 1z"/>
+                    </svg>
+                    <div>
+                        <h1 class="text-2xl font-bold">AI Video Studio</h1>
+                        <p class="text-sm opacity-90">Create Stunning Videos in Minutes</p>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <div class="glass-effect px-4 py-2 rounded-lg">
+                        <span class="text-sm">✨ Unlimited & Free</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <div class="container mx-auto px-4 py-8">
+        <!-- Step Indicator -->
+        <div class="mb-8">
+            <div class="flex items-center justify-center space-x-4">
+                <div id="step1-indicator" class="flex items-center">
+                    <div class="w-10 h-10 rounded-full bg-purple-600 text-white flex items-center justify-center font-bold">1</div>
+                    <span class="ml-2 font-semibold text-gray-700">Script</span>
+                </div>
+                <div class="w-16 h-1 bg-gray-300"></div>
+                <div id="step2-indicator" class="flex items-center opacity-50">
+                    <div class="w-10 h-10 rounded-full bg-gray-300 text-white flex items-center justify-center font-bold">2</div>
+                    <span class="ml-2 font-semibold text-gray-500">Style</span>
+                </div>
+                <div class="w-16 h-1 bg-gray-300"></div>
+                <div id="step3-indicator" class="flex items-center opacity-50">
+                    <div class="w-10 h-10 rounded-full bg-gray-300 text-white flex items-center justify-center font-bold">3</div>
+                    <span class="ml-2 font-semibold text-gray-500">Customize</span>
+                </div>
+                <div class="w-16 h-1 bg-gray-300"></div>
+                <div id="step4-indicator" class="flex items-center opacity-50">
+                    <div class="w-10 h-10 rounded-full bg-gray-300 text-white flex items-center justify-center font-bold">4</div>
+                    <span class="ml-2 font-semibold text-gray-500">Generate</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Step 1: Script Generation -->
+        <div id="step1" class="max-w-4xl mx-auto">
+            <div class="bg-white rounded-xl shadow-lg p-8">
+                <h2 class="text-3xl font-bold text-gray-800 mb-6">Let's Create Your Video! 🎬</h2>
+                
+                <div class="mb-6">
+                    <label class="block text-sm font-semibold text-gray-700 mb-2">What's your video about?</label>
+                    <textarea id="userPrompt" rows="4" 
+                        class="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:border-purple-600 focus:outline-none"
+                        placeholder="Example: A magical adventure where a young girl discovers a hidden portal in her grandmother's attic that leads to a world of talking animals..."></textarea>
+                </div>
+
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+                    <label class="block">
+                        <span class="text-sm font-semibold text-gray-700 mb-2 block">Story Type</span>
+                        <select id="storyType" class="w-full px-4 py-2 border-2 border-gray-300 rounded-lg focus:border-purple-600 focus:outline-none">
+                            <option value="kids">Kids Story</option>
+                            <option value="cinematic">Cinematic</option>
+                            <option value="ad">Advertisement</option>
+                            <option value="educational">Educational</option>
+                            <option value="fantasy">Fantasy</option>
+                            <option value="documentary">Documentary</option>
+                        </select>
+                    </label>
+
+                    <label class="block">
+                        <span class="text-sm font-semibold text-gray-700 mb-2 block">Duration</span>
+                        <select id="duration" class="w-full px-4 py-2 border-2 border-gray-300 rounded-lg focus:border-purple-600 focus:outline-none">
+                            <option value="30">30 seconds</option>
+                            <option value="60">1 minute</option>
+                            <option value="120">2 minutes</option>
+                            <option value="300">5 minutes</option>
+                        </select>
+                    </label>
+
+                    <label class="block">
+                        <span class="text-sm font-semibold text-gray-700 mb-2 block">Language</span>
+                        <select id="language" class="w-full px-4 py-2 border-2 border-gray-300 rounded-lg focus:border-purple-600 focus:outline-none">
+                            <option value="en">English</option>
+                            <option value="es">Spanish</option>
+                            <option value="fr">French</option>
+                            <option value="de">German</option>
+                            <option value="hi">Hindi</option>
+                            <option value="ja">Japanese</option>
+                        </select>
+                    </label>
+
+                    <label class="block">
+                        <span class="text-sm font-semibold text-gray-700 mb-2 block">Aspect Ratio</span>
+                        <select id="aspectRatio" class="w-full px-4 py-2 border-2 border-gray-300 rounded-lg focus:border-purple-600 focus:outline-none">
+                            <option value="16:9">16:9 Landscape</option>
+                            <option value="9:16">9:16 Vertical</option>
+                            <option value="1:1">1:1 Square</option>
+                        </select>
+                    </label>
+                </div>
+
+                <button onclick="generateScript()" class="w-full gradient-bg text-white py-4 rounded-lg font-bold text-lg hover:opacity-90 transition">
+                    ✨ Generate Script with AI
+                </button>
+
+                <!-- Generated Script Display -->
+                <div id="scriptDisplay" class="hidden mt-6">
+                    <div class="border-2 border-purple-200 rounded-lg p-6 bg-purple-50">
+                        <div class="flex justify-between items-center mb-4">
+                            <h3 class="text-xl font-bold text-gray-800">Generated Script</h3>
+                            <button onclick="regenerateScript()" class="text-purple-600 hover:text-purple-800 font-semibold text-sm">
+                                🔄 Regenerate
+                            </button>
+                        </div>
+                        <div id="scriptContent" class="space-y-4"></div>
+                        <button onclick="goToStep2()" class="w-full mt-6 gradient-bg text-white py-3 rounded-lg font-bold hover:opacity-90 transition">
+                            Continue to Style Selection →
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Step 2: Style Selection -->
+        <div id="step2" class="hidden max-w-6xl mx-auto">
+            <div class="bg-white rounded-xl shadow-lg p-8">
+                <h2 class="text-3xl font-bold text-gray-800 mb-6">Choose Your Video Style 🎨</h2>
+                
+                <div class="grid grid-cols-2 md:grid-cols-3 gap-6">
+                    <div class="style-option rounded-lg overflow-hidden border-2 border-gray-200" onclick="selectStyle('realistic')">
+                        <div class="h-40 bg-gradient-to-br from-gray-700 to-gray-900 flex items-center justify-center">
+                            <span class="text-white text-4xl">🎬</span>
+                        </div>
+                        <div class="p-4 bg-white">
+                            <h3 class="font-bold text-gray-800">Realistic Cinematic</h3>
+                            <p class="text-sm text-gray-600">Professional, photorealistic scenes</p>
+                        </div>
+                    </div>
+
+                    <div class="style-option rounded-lg overflow-hidden border-2 border-gray-200" onclick="selectStyle('3d')">
+                        <div class="h-40 bg-gradient-to-br from-blue-400 to-purple-500 flex items-center justify-center">
+                            <span class="text-white text-4xl">🎮</span>
+                        </div>
+                        <div class="p-4 bg-white">
+                            <h3 class="font-bold text-gray-800">3D Animation</h3>
+                            <p class="text-sm text-gray-600">Modern 3D rendered visuals</p>
+                        </div>
+                    </div>
+
+                    <div class="style-option rounded-lg overflow-hidden border-2 border-gray-200" onclick="selectStyle('cartoon')">
+                        <div class="h-40 bg-gradient-to-br from-yellow-400 to-orange-500 flex items-center justify-center">
+                            <span class="text-white text-4xl">🎨</span>
+                        </div>
+                        <div class="p-4 bg-white">
+                            <h3 class="font-bold text-gray-800">Cartoon / Kids</h3>
+                            <p class="text-sm text-gray-600">Colorful, playful illustrations</p>
+                        </div>
+                    </div>
+
+                    <div class="style-option rounded-lg overflow-hidden border-2 border-gray-200" onclick="selectStyle('anime')">
+                        <div class="h-40 bg-gradient-to-br from-pink-400 to-purple-600 flex items-center justify-center">
+                            <span class="text-white text-4xl">⚡</span>
+                        </div>
+                        <div class="p-4 bg-white">
+                            <h3 class="font-bold text-gray-800">Anime</h3>
+                            <p class="text-sm text-gray-600">Japanese animation style</p>
+                        </div>
+                    </div>
+
+                    <div class="style-option rounded-lg overflow-hidden border-2 border-gray-200" onclick="selectStyle('minimal')">
+                        <div class="h-40 bg-gradient-to-br from-teal-400 to-cyan-500 flex items-center justify-center">
+                            <span class="text-white text-4xl">📊</span>
+                        </div>
+                        <div class="p-4 bg-white">
+                            <h3 class="font-bold text-gray-800">Minimal / Infographic</h3>
+                            <p class="text-sm text-gray-600">Clean, professional graphics</p>
+                        </div>
+                    </div>
+
+                    <div class="style-option rounded-lg overflow-hidden border-2 border-gray-200" onclick="selectStyle('fantasy')">
+                        <div class="h-40 bg-gradient-to-br from-purple-600 to-indigo-800 flex items-center justify-center">
+                            <span class="text-white text-4xl">🔮</span>
+                        </div>
+                        <div class="p-4 bg-white">
+                            <h3 class="font-bold text-gray-800">Fantasy</h3>
+                            <p class="text-sm text-gray-600">Magical, ethereal visuals</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-8 flex space-x-4">
+                    <button onclick="goToStep1()" class="flex-1 bg-gray-300 text-gray-700 py-3 rounded-lg font-bold hover:bg-gray-400 transition">
+                        ← Back
+                    </button>
+                    <button onclick="goToStep3()" class="flex-1 gradient-bg text-white py-3 rounded-lg font-bold hover:opacity-90 transition">
+                        Continue to Customization →
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Step 3: Customization -->
+        <div id="step3" class="hidden max-w-6xl mx-auto">
+            <div class="bg-white rounded-xl shadow-lg p-8">
+                <h2 class="text-3xl font-bold text-gray-800 mb-6">Customize Your Video 🎵</h2>
+                
+                <div class="grid md:grid-cols-2 gap-8">
+                    <!-- Voice Settings -->
+                    <div class="border-2 border-gray-200 rounded-lg p-6">
+                        <h3 class="text-xl font-bold text-gray-800 mb-4">🎙️ Voice-Over Settings</h3>
+                        
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-semibold text-gray-700 mb-2">Voice Type</label>
+                                <select id="voiceType" class="w-full px-4 py-2 border-2 border-gray-300 rounded-lg focus:border-purple-600 focus:outline-none">
+                                    <option value="male">Male Voice</option>
+                                    <option value="female">Female Voice</option>
+                                    <option value="child">Child Voice</option>
+                                    <option value="narrator">Professional Narrator</option>
+                                </select>
+                            </div>
+
+                            <div>
+                                <label class="block text-sm font-semibold text-gray-700 mb-2">Tone</label>
+                                <select id="voiceTone" class="w-full px-4 py-2 border-2 border-gray-300 rounded-lg focus:border-purple-600 focus:outline-none">
+                                    <option value="cheerful">Cheerful</option>
+                                    <option value="serious">Serious</option>
+                                    <option value="excited">Excited</option>
+                                    <option value="calm">Calm</option>
+                                    <option value="dramatic">Dramatic</option>
+                                </select>
+                            </div>
+
+                            <div>
+                                <label class="block text-sm font-semibold text-gray-700 mb-2">Speed: <span id="speedValue">1.0x</span></label>
+                                <input type="range" id="voiceSpeed" min="0.5" max="2" step="0.1" value="1" 
+                                    class="w-full" onchange="updateSpeedValue(this.value)">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Music Settings -->
+                    <div class="border-2 border-gray-200 rounded-lg p-6">
+                        <h3 class="text-xl font-bold text-gray-800 mb-4">🎵 Background Music</h3>
+                        
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-semibold text-gray-700 mb-2">Music Category</label>
+                                <select id="musicCategory" class="w-full px-4 py-2 border-2 border-gray-300 rounded-lg focus:border-purple-600 focus:outline-none">
+                                    <option value="cinematic">Cinematic</option>
+                                    <option value="kids">Kids Friendly</option>
+                                    <option value="emotional">Emotional</option>
+                                    <option value="upbeat">Upbeat</option>
+                                    <option value="suspense">Suspense</option>
+                                    <option value="none">No Music</option>
+                                </select>
+                            </div>
+
+                            <div>
+                                <label class="block text-sm font-semibold text-gray-700 mb-2">Volume: <span id="volumeValue">70%</span></label>
+                                <input type="range" id="musicVolume" min="0" max="100" step="5" value="70" 
+                                    class="w-full" onchange="updateVolumeValue(this.value)">
+                            </div>
+
+                            <div class="bg-purple-50 p-3 rounded-lg">
+                                <p class="text-sm text-gray-700">
+                                    <strong>Auto-Selected:</strong> <span id="selectedMusic">Epic Orchestral Theme</span>
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Additional Options -->
+                <div class="mt-6 border-2 border-gray-200 rounded-lg p-6">
+                    <h3 class="text-xl font-bold text-gray-800 mb-4">⚙️ Additional Options</h3>
+                    
+                    <div class="grid md:grid-cols-3 gap-4">
+                        <label class="flex items-center space-x-3 cursor-pointer">
+                            <input type="checkbox" id="subtitles" checked class="w-5 h-5 text-purple-600">
+                            <span class="text-gray-700">Auto Subtitles</span>
+                        </label>
+
+                        <label class="flex items-center space-x-3 cursor-pointer">
+                            <input type="checkbox" id="characterConsistency" checked class="w-5 h-5 text-purple-600">
+                            <span class="text-gray-700">Character Consistency</span>
+                        </label>
+
+                        <label class="flex items-center space-x-3 cursor-pointer">
+                            <input type="checkbox" id="transitions" checked class="w-5 h-5 text-purple-600">
+                            <span class="text-gray-700">Smooth Transitions</span>
+                        </label>
+                    </div>
+
+                    <div class="mt-4">
+                        <label class="block text-sm font-semibold text-gray-700 mb-2">Video Quality</label>
+                        <select id="quality" class="w-full md:w-1/3 px-4 py-2 border-2 border-gray-300 rounded-lg focus:border-purple-600 focus:outline-none">
+                            <option value="720">720p HD</option>
+                            <option value="1080" selected>1080p Full HD</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="mt-8 flex space-x-4">
+                    <button onclick="goToStep2()" class="flex-1 bg-gray-300 text-gray-700 py-3 rounded-lg font-bold hover:bg-gray-400 transition">
+                        ← Back
+                    </button>
+                    <button onclick="goToStep4()" class="flex-1 gradient-bg text-white py-3 rounded-lg font-bold hover:opacity-90 transition">
+                        Continue to Generate →
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Step 4: Generate Video -->
+        <div id="step4" class="hidden max-w-4xl mx-auto">
+            <div class="bg-white rounded-xl shadow-lg p-8">
+                <h2 class="text-3xl font-bold text-gray-800 mb-6">Review & Generate 🚀</h2>
+                
+                <!-- Summary -->
+                <div class="bg-gradient-to-r from-purple-50 to-blue-50 rounded-lg p-6 mb-6">
+                    <h3 class="text-xl font-bold text-gray-800 mb-4">Video Summary</h3>
+                    <div class="grid md:grid-cols-2 gap-4 text-sm">
+                        <div><strong>Style:</strong> <span id="summaryStyle">-</span></div>
+                        <div><strong>Duration:</strong> <span id="summaryDuration">-</span></div>
+                        <div><strong>Voice:</strong> <span id="summaryVoice">-</span></div>
+                        <div><strong>Music:</strong> <span id="summaryMusic">-</span></div>
+                        <div><strong>Quality:</strong> <span id="summaryQuality">-</span></div>
+                        <div><strong>Aspect Ratio:</strong> <span id="summaryAspect">-</span></div>
+                    </div>
+                </div>
+
+                <!-- Generation Area -->
+                <div id="generationArea">
+                    <button onclick="startGeneration()" class="w-full gradient-bg text-white py-4 rounded-lg font-bold text-lg hover:opacity-90 transition">
+                        🎬 Generate Video Now!
+                    </button>
+                </div>
+
+                <!-- Progress Display -->
+                <div id="progressArea" class="hidden mt-6">
+                    <div class="bg-gray-100 rounded-lg p-6">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="font-semibold text-gray-700" id="progressText">Initializing...</span>
+                            <span class="font-bold text-purple-600" id="progressPercent">0%</span>
+                        </div>
+                        <div class="w-full bg-gray-300 rounded-full h-3">
+                            <div id="progressBar" class="progress-bar gradient-bg h-3 rounded-full" style="width: 0%"></div>
+                        </div>
+                        <div class="mt-4 space-y-2 text-sm text-gray-600" id="progressSteps"></div>
+                    </div>
+                </div>
+
+                <!-- Video Preview & Download -->
+                <div id="videoResult" class="hidden mt-6">
+                    <div class="border-2 border-green-500 rounded-lg p-6 bg-green-50">
+                        <div class="flex items-center justify-center mb-4">
+                            <span class="text-5xl">✅</span>
+                        </div>
+                        <h3 class="text-2xl font-bold text-center text-gray-800 mb-4">Your Video is Ready!</h3>
+                        
+                        <!-- Video Player -->
+                        <div class="video-preview rounded-lg mb-6 flex items-center justify-center bg-black">
+                            <div class="text-white text-center">
+                                <div class="text-6xl mb-4">▶️</div>
+                                <p class="text-lg">Video Preview</p>
+                                <p class="text-sm opacity-75 mt-2">In a real implementation, the generated video would play here</p>
+                            </div>
+                        </div>
+
+                        <!-- Download Buttons -->
+                        <div class="grid md:grid-cols-2 gap-4">
+                            <button onclick="downloadVideo()" class="bg-green-600 text-white py-4 rounded-lg font-bold text-lg hover:bg-green-700 transition">
+                                📥 Download Video (MP4)
+                            </button>
+                            <button onclick="createNewVideo()" class="bg-purple-600 text-white py-4 rounded-lg font-bold text-lg hover:bg-purple-700 transition">
+                                ✨ Create Another Video
+                            </button>
+                        </div>
+
+                        <div class="mt-4 text-center text-sm text-gray-600">
+                            <p>✅ No watermark • ✅ Full HD • ✅ Unlimited downloads</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-6 flex space-x-4">
+                    <button onclick="goToStep3()" class="flex-1 bg-gray-300 text-gray-700 py-3 rounded-lg font-bold hover:bg-gray-400 transition">
+                        ← Back
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 text-white mt-16 py-8">
+        <div class="container mx-auto px-4 text-center">
+            <p class="text-sm opacity-75">AI Video Studio - Create unlimited videos for free • No watermarks • No restrictions</p>
+            <p class="text-xs opacity-50 mt-2">Powered by Advanced AI Technology</p>
+        </div>
+    </footer>
+
+    <script>
+        // Global state
+        let currentStep = 1;
+        let videoConfig = {
+            prompt: '',
+            storyType: 'kids',
+            duration: 30,
+            language: 'en',
+            aspectRatio: '16:9',
+            style: '',
+            script: [],
+            voice: {
+                type: 'male',
+                tone: 'cheerful',
+                speed: 1.0
+            },
+            music: {
+                category: 'cinematic',
+                volume: 70
+            },
+            options: {
+                subtitles: true,
+                characterConsistency: true,
+                transitions: true,
+                quality: '1080'
+            }
+        };
+
+        // Step navigation
+        function updateStepIndicators() {
+            for (let i = 1; i <= 4; i++) {
+                const indicator = document.getElementById(`step${i}-indicator`);
+                if (i === currentStep) {
+                    indicator.classList.remove('opacity-50');
+                    indicator.querySelector('div').classList.remove('bg-gray-300');
+                    indicator.querySelector('div').classList.add('bg-purple-600');
+                    indicator.querySelector('span').classList.remove('text-gray-500');
+                    indicator.querySelector('span').classList.add('text-gray-700');
+                } else if (i < currentStep) {
+                    indicator.classList.remove('opacity-50');
+                    indicator.querySelector('div').classList.remove('bg-gray-300');
+                    indicator.querySelector('div').classList.add('bg-green-500');
+                } else {
+                    indicator.classList.add('opacity-50');
+                    indicator.querySelector('div').classList.add('bg-gray-300');
+                    indicator.querySelector('div').classList.remove('bg-purple-600', 'bg-green-500');
+                }
+            }
+        }
+
+        function showStep(step) {
+            document.getElementById(`step${currentStep}`).classList.add('hidden');
+            currentStep = step;
+            document.getElementById(`step${currentStep}`).classList.remove('hidden');
+            updateStepIndicators();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function goToStep1() { showStep(1); }
+        function goToStep2() { showStep(2); }
+        function goToStep3() { 
+            updateSummary();
+            showStep(3); 
+        }
+        function goToStep4() { 
+            updateSummary();
+            showStep(4); 
+        }
+
+        // Script generation
+        async function generateScript() {
+            const prompt = document.getElementById('userPrompt').value;
+            if (!prompt.trim()) {
+                alert('Please enter a video idea!');
+                return;
+            }
+
+            videoConfig.prompt = prompt;
+            videoConfig.storyType = document.getElementById('storyType').value;
+            videoConfig.duration = parseInt(document.getElementById('duration').value);
+            videoConfig.language = document.getElementById('language').value;
+            videoConfig.aspectRatio = document.getElementById('aspectRatio').value;
+
+            // Show loading
+            const scriptDisplay = document.getElementById('scriptDisplay');
+            const scriptContent = document.getElementById('scriptContent');
+            scriptDisplay.classList.remove('hidden');
+            scriptContent.innerHTML = '<div class="shimmer h-32 rounded"></div>';
+
+            // Simulate AI script generation
+            setTimeout(() => {
+                const scenes = generateSceneScript(prompt, videoConfig.duration);
+                videoConfig.script = scenes;
+                displayScript(scenes);
+            }, 2000);
+        }
+
+        function generateSceneScript(prompt, duration) {
+            const numScenes = Math.ceil(duration / 10);
+            const scenes = [];
+            
+            // Generate contextual scenes based on the prompt
+            const keywords = prompt.toLowerCase();
+            
+            for (let i = 0; i < numScenes; i++) {
+                let sceneDescription = '';
+                
+                if (keywords.includes('magic') || keywords.includes('portal') || keywords.includes('fantasy')) {
+                    const fantasyScenes = [
+                        'A young girl discovers an ancient, glowing portal hidden behind dusty furniture in her grandmother\'s mysterious attic.',
+                        'She cautiously steps through the shimmering portal, emerging into a vibrant forest filled with bioluminescent plants.',
+                        'Friendly woodland creatures approach her, their eyes sparkling with intelligence and welcome.',
+                        'The animals guide her to a magnificent crystal castle perched atop a floating island in the clouds.'
+                    ];
+                    sceneDescription = fantasyScenes[i % fantasyScenes.length];
+                } else if (keywords.includes('space') || keywords.includes('astronaut') || keywords.includes('planet')) {
+                    const spaceScenes = [
+                        'A brave astronaut prepares for launch inside a gleaming spacecraft at a bustling spaceport.',
+                        'The rocket blasts off, breaking through Earth\'s atmosphere in a trail of brilliant flames.',
+                        'Floating in zero gravity, the astronaut gazes at the stunning view of Earth from orbit.',
+                        'The spacecraft approaches a mysterious alien planet with swirling purple clouds.'
+                    ];
+                    sceneDescription = spaceScenes[i % spaceScenes.length];
+                } else {
+                    sceneDescription = `Scene ${i + 1}: ${prompt.substring(0, 80)}... continues with exciting developments.`;
+                }
+                
+                scenes.push({
+                    number: i + 1,
+                    duration: duration / numScenes,
+                    description: sceneDescription,
+                    visualPrompt: sceneDescription
+                });
+            }
+            
+            return scenes;
+        }
+
+        function displayScript(scenes) {
+            const scriptContent = document.getElementById('scriptContent');
+            scriptContent.innerHTML = scenes.map(scene => `
+                <div class="scene-card bg-white border-l-4 border-purple-500 p-4 rounded">
+                    <div class="flex justify-between items-start mb-2">
+                        <h4 class="font-bold text-gray-800">Scene ${scene.number}</h4>
+                        <span class="text-sm text-gray-500">${Math.round(scene.duration)}s</span>
+                    </div>
+                    <p class="text-gray-700 text-sm">${scene.description}</p>
+                </div>
+            `).join('');
+        }
+
+        function regenerateScript() {
+            generateScript();
+        }
+
+        // Style selection
+        function selectStyle(style) {
+            videoConfig.style = style;
+            
+            // Update visual selection
+            document.querySelectorAll('.style-option').forEach(el => {
+                el.classList.remove('selected');
+            });
+            event.currentTarget.classList.add('selected');
+        }
+
+        // Voice and music updates
+        function updateSpeedValue(value) {
+            document.getElementById('speedValue').textContent = value + 'x';
+            videoConfig.voice.speed = parseFloat(value);
+        }
+
+        function updateVolumeValue(value) {
+            document.getElementById('volumeValue').textContent = value + '%';
+            videoConfig.music.volume = parseInt(value);
+        }
+
+        // Update music based on category
+        document.getElementById('musicCategory')?.addEventListener('change', function() {
+            const category = this.value;
+            const musicMap = {
+                'cinematic': 'Epic Orchestral Theme',
+                'kids': 'Playful Melody',
+                'emotional': 'Touching Piano Composition',
+                'upbeat': 'Energetic Pop Beat',
+                'suspense': 'Mysterious Ambient',
+                'none': 'No Music'
+            };
+            document.getElementById('selectedMusic').textContent = musicMap[category];
+            videoConfig.music.category = category;
+        });
+
+        // Summary update
+        function updateSummary() {
+            const styleNames = {
+                'realistic': 'Realistic Cinematic',
+                '3d': '3D Animation',
+                'cartoon': 'Cartoon / Kids',
+                'anime': 'Anime',
+                'minimal': 'Minimal / Infographic',
+                'fantasy': 'Fantasy'
+            };
+
+            document.getElementById('summaryStyle').textContent = styleNames[videoConfig.style] || 'Not selected';
+            document.getElementById('summaryDuration').textContent = videoConfig.duration + ' seconds';
+            
+            const voiceType = document.getElementById('voiceType')?.value || 'male';
+            const voiceTone = document.getElementById('voiceTone')?.value || 'cheerful';
+            document.getElementById('summaryVoice').textContent = `${voiceType.charAt(0).toUpperCase() + voiceType.slice(1)}, ${voiceTone}`;
+            
+            const musicCat = document.getElementById('musicCategory')?.value || 'cinematic';
+            document.getElementById('summaryMusic').textContent = musicCat.charAt(0).toUpperCase() + musicCat.slice(1);
+            
+            const quality = document.getElementById('quality')?.value || '1080';
+            document.getElementById('summaryQuality').textContent = quality + 'p';
+            
+            document.getElementById('summaryAspect').textContent = videoConfig.aspectRatio;
+        }
+
+        // Video generation
+        function startGeneration() {
+            if (!videoConfig.style) {
+                alert('Please select a video style first!');
+                goToStep2();
+                return;
+            }
+
+            document.getElementById('generationArea').classList.add('hidden');
+            document.getElementById('progressArea').classList.remove('hidden');
+
+            const steps = [
+                { text: 'Analyzing script and scenes...', duration: 1000 },
+                { text: 'Generating visual assets...', duration: 3000 },
+                { text: 'Rendering scenes in ' + videoConfig.style + ' style...', duration: 4000 },
+                { text: 'Creating voice-over...', duration: 2000 },
+                { text: 'Adding background music...', duration: 1500 },
+                { text: 'Applying transitions and effects...', duration: 2000 },
+                { text: 'Finalizing video...', duration: 1500 }
+            ];
+
+            let currentProgress = 0;
+            let stepIndex = 0;
+            const progressSteps = document.getElementById('progressSteps');
+            
+            function updateProgress() {
+                if (stepIndex >= steps.length) {
+                    document.getElementById('progressBar').style.width = '100%';
+                    document.getElementById('progressPercent').textContent = '100%';
+                    document.getElementById('progressText').textContent = 'Complete!';
+                    
+                    setTimeout(() => {
+                        document.getElementById('progressArea').classList.add('hidden');
+                        document.getElementById('videoResult').classList.remove('hidden');
+                    }, 1000);
+                    return;
+                }
+
+                const step = steps[stepIndex];
+                const increment = 100 / steps.length;
+                currentProgress += increment;
+
+                document.getElementById('progressBar').style.width = currentProgress + '%';
+                document.getElementById('progressPercent').textContent = Math.round(currentProgress) + '%';
+                document.getElementById('progressText').textContent = step.text;
+                
+                progressSteps.innerHTML += `<div class="flex items-center space-x-2"><span class="text-green-500">✓</span><span>${step.text}</span></div>`;
+                progressSteps.scrollTop = progressSteps.scrollHeight;
+
+                stepIndex++;
+                setTimeout(updateProgress, step.duration);
+            }
+
+            updateProgress();
+        }
+
+        // Download and reset
+        function downloadVideo() {
+            alert('🎉 In a real implementation, your video would download now as an MP4 file!\n\nFilename: ai-video-' + Date.now() + '.mp4\nQuality: ' + videoConfig.options.quality + 'p\nNo watermark ✓');
+        }
+
+        function createNewVideo() {
+            location.reload();
+        }
+
+        // Initialize
+        updateStepIndicators();
+    </script>
+</body>
+</html>
